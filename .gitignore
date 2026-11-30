@@ -1,0 +1,54 @@
+# ------------------------------------------------------------------
+# Vivado project: WordSender
+# Keep: the .xpr, sources (*.srcs: RTL, testbench, constraints),
+#       README, scripts. Ignore everything Vivado regenerates.
+# ------------------------------------------------------------------
+
+# Generated project folders (Vivado rebuilds these from the .xpr)
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.gen/
+*.ip_user_files/
+.Xil/
+NA/
+
+# Incremental synthesis checkpoint (auto-created by synth runs)
+*.srcs/utils_1/
+
+# Logs, journals and temp files
+*.log
+*.jou
+*.str
+*.pb
+*.wdb
+*.backup.*
+vivado*.zip
+vivado_pid*
+webtalk*
+xsim.dir/
+hs_err_pid*
+
+# Build outputs (bitstreams, checkpoints, hardware exports)
+*.bit
+*.bin
+*.ltx
+*.dcp
+*.xsa
+
+# Generated IP output products, in case you add IP later
+# (the .xci itself is kept)
+*.srcs/**/ip/*/*
+!*.srcs/**/ip/*/*.xci
+
+# Verilator build output
+obj_dir/
+
+# OS / editor junk
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+.vscode/
