@@ -1,4 +1,4 @@
-module word_sennder(
+module word_sender(
     input wire clk,
     input wire rst,
     input wire start,
@@ -7,7 +7,7 @@ module word_sennder(
     input wire out_ready,
     output reg out_valid,
 
-    output reg[31:0] out_data,
+    output reg[31:0] data_out,
 
     output reg out_last,
     output reg busy,
@@ -25,12 +25,13 @@ module word_sennder(
         if(!rst) begin
             state <= IDLE;
             
-            index <= 1;
-            out_valid <= 0;
-            out_last <= 0;
+            index <=  2'd0;
+            out_valid <=  2'd0;
+            out_last <=  2'd0;
             
-            busy <= 0;
-            done <= 0;
+            busy <=  2'd0;
+            done <=  2'd0;
+            data_out <= 2'd0;
         end else begin
             done <= 0;
             case(state)
@@ -39,7 +40,7 @@ module word_sennder(
                             state <= SEND;
                            
                             index <= 0;
-                            out_data <= data_in[31:0];
+                            data_out <= data_in[31:0];
                             out_valid <= 1;
                         end
                     end
@@ -51,7 +52,7 @@ module word_sennder(
                                 out_valid <= 0;
                             end else begin
                                 index <= index + 1;
-                                out_data <= data_in[32*(index+1) +:32];
+                                data_out <= data_in[32*(index+1) +:32];
                             end
                         end
                     end

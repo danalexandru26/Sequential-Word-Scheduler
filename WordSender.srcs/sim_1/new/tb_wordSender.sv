@@ -12,7 +12,7 @@ module tb_wordSender;
     wire out_last;
     wire busy;
     wire done;
-    wire[31:0] out_data;
+    wire[31:0] data_out;
 
     word_sender dut (
         .clk(clk),
@@ -24,7 +24,15 @@ module tb_wordSender;
         .out_last(out_last),
         .busy(busy),
         .done(done),
-        .out_data(out_data)
+        .data_out(data_out)
     );
+    
+    always #5 clk = ~clk;
+    
+    initial begin
+        data_in <=  128'haaaaaaaa_aaaaaaaa_bbbbbbbb_bbbbbbbb;
+        
+       #100 $finish;
+    end
 
 endmodule
