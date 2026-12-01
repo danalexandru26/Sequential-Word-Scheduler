@@ -1,151 +1,81 @@
-# word_sender
+# Sequential Word Scheduler
 
-A small, synthesizable Verilog module that streams a 128-bit block out as
-four 32-bit words over a **valid/ready** handshake. It was written as a
-practice step towards the Ascon AEAD sequencer used in the
-CTU CAN FD + Ascon (CANsec) project, and it uses the same building blocks:
-a finite state machine, a word counter, and an AXI-Stream-style handshake.
+A small SystemVerilog module (`word_sender`) that takes a 128-bit block and
+sends it out as four 32-bit words over a valid/ready handshake. I wrote it as
+practice before building the data sequencer for an Ascon core, which needs
+the same pieces: a state machine, a word counter and a handshake.
 
----
+## Quick start
 
-## Features
+1. Clone the repo and open `WordSender.xpr` in Vivado.
+2. Click Run Simulation, then Run Behavioral Simulation (`tb_wordSender` is
+   the simulation top).
 
-- Sends 4 × 32-bit words from a 128-bit input, word 0 first
-- Standard **valid/ready** handshake (AXI-Stream style); handles any amount
-  of back-pressure from the receiver
-- Registered outputs (`out_valid`, `out_data`, `out_last`): no glitches,
-  short paths, timing-friendly
-- `out_last` marks the final word of the block
-- `busy` level and one-cycle `done` pulse for the controlling logic
-- Active-low asynchronous reset
+Only the `.xpr` and the sources are in git. Vivado rebuilds the cache, sim
+and run folders the first time you simulate or synthesize.
 
-## Interface
+## Using the module
+
+```systemverilog
+word_sender u_sender (
+    .clk       (clk),
+    .rst       (rst_n),       // active low
+    .start     (start),       // one-cycle pulse
+    .data_in   (block),       // 128-bit block
+    .out_ready (rx_ready),
+    .out_valid (tx_valid),
+    .data_out  (tx_word),     // 32-bit word
+    .out_last  (tx_last),
+    .busy      (busy),
+    .done      (done)
+);
+```
+
+Pulse `start` with the block on `data_in`. Word 0 (`data_in[31:0]`) goes out
+first and word 3 (`data_in[127:96]`) goes out last. `done` pulses for one
+cycle once the last word has been accepted.
+
+## Ports
 
 | Port        | Dir | Width | Description |
 |-------------|-----|-------|-------------|
-| `clk`       | in  | 1     | Clock (rising edge) |
-| `rst`       | in  | 1     | Reset, **active low** (0 = in reset) |
-| `start`     | in  | 1     | One-cycle pulse: start sending `data_in` |
-| `data_in`   | in  | 128   | Block to send. Word *i* = `data_in[32*i +: 32]` |
-| `out_data`  | out | 32    | Current word |
-| `out_valid` | out | 1     | `out_data` is valid |
-| `out_ready` | in  | 1     | Receiver can accept a word |
-| `out_last`  | out | 1     | High together with the 4th (last) word |
-| `busy`      | out | 1     | High from `start` until the block is finished |
-| `done`      | out | 1     | One-cycle pulse after the last word was accepted |
-
-### Word order
-
-```
-data_in[127:96]  data_in[95:64]  data_in[63:32]  data_in[31:0]
-    word 3           word 2          word 1         word 0   <- sent first
-```
+| `clk`       | in  | 1     | Clock |
+| `rst`       | in  | 1     | Asynchronous reset, active low |
+| `start`     | in  | 1     | Pulse to start sending `data_in` |
+| `data_in`   | in  | 128   | Block to send |
+| `out_ready` | in  | 1     | Receiver can take a word |
+| `out_valid` | out | 1     | `data_out` holds a valid word |
+| `data_out`  | out | 32    | Current word |
+| `out_last`  | out | 1     | Marks the last word |
+| `busy`      | out | 1     | Block is being sent |
+| `done`      | out | 1     | One-cycle pulse when the block is finished |
 
 ## How it works
 
-### Handshake rule
+A word is transferred on a clock edge where both `out_valid` and `out_ready`
+are high. While the receiver holds `out_ready` low, the module keeps the same
+word on `data_out`.
 
-A word is transferred on the rising clock edge where **`out_valid` and
-`out_ready` are both 1**. Once `out_valid` is raised, `out_data` and
-`out_last` stay stable until that transfer happens, however long the
-receiver keeps `out_ready` low.
+The state machine has three states:
 
-### State machine
+- `IDLE` waits for `start`, then loads word 0 and raises `out_valid`.
+- `SEND` loads the next word each time one is accepted. After word 3 is
+  accepted it drops `out_valid`.
+- `DONE` pulses `done` for one cycle and goes back to `IDLE`.
 
-```
-            start                    word 3 accepted
-  ┌──────┐ ───────▶ ┌──────┐ ───────────────────────▶ ┌──────┐
-  │ IDLE │          │ SEND │                           │ DONE │
-  └──────┘ ◀────────└──────┘                           └──────┘
-     ▲      (stays in SEND while index < 3,               │
-     │       index++ on every accepted word)              │
-     └────────────────────────────────────────────────────┘
-                         after one cycle
-```
-
-| State | What happens | Next state |
-|-------|--------------|------------|
-| `IDLE` | Waits for `start`. On `start`: loads word 0, raises `out_valid` and `busy`, `index = 0`. | `SEND` |
-| `SEND` | On each accepted word (`out_valid && out_ready`): loads word `index + 1` and increments `index`. Holds everything while `out_ready = 0`. | `DONE` after word 3 is accepted |
-| `DONE` | Pulses `done` for one cycle, clears `busy`. | `IDLE` |
-
-Because the outputs are registered, the next word is loaded **on the same
-clock edge** where the current word is accepted, so a receiver that keeps
-`out_ready` high gets one word per clock cycle with no gaps.
-
-## Example waveform
-
-Receiver ready only every 3rd cycle (as in the testbench):
-
-```
-clk        _/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_
-start      __/‾‾‾\______________________________________________________
-out_valid  ______/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_________
-out_ready  ____/‾‾‾\_______/‾‾‾\_______/‾‾‾\_______/‾‾‾\_______/‾‾‾\____
-out_data   ------< W0        >< W1        >< W2        >< W3   >-------
-out_last   ___________________________________________/‾‾‾‾‾‾‾‾\______
-done       _____________________________________________________/‾‾‾\__
-```
-
-## Simulation
-
-The testbench `tb_word_sender.sv` acts as a slow receiver (`out_ready` high
-only every 3rd cycle) and checks that:
-
-1. all 4 words arrive, in order, with the expected values
-2. `out_last` is high only on the 4th word
-3. `out_data` never changes while `out_valid = 1` and `out_ready = 0`
-4. `done` arrives, and `out_valid` is low afterwards
-
-### Vivado (xsim)
-
-1. **Add Sources → Add or create design sources** → `word_sender.sv`
-2. **Add Sources → Add or create simulation sources** → `tb_word_sender.sv`
-3. Right-click `tb_word_sender` → **Set as Top**
-4. **Run Simulation → Run Behavioral Simulation**
-5. Expected output in the Tcl console:
-
-```
-PASS: 4 words sent in order, handshake respected
-```
-
-### Verilator (optional)
-
-```sh
-verilator --binary --timing --top-module tb_word_sender \
-    word_sender.sv tb_word_sender.sv -o sim
-./obj_dir/sim
-```
+All outputs are registered. The next word is loaded on the same edge where
+the current one is accepted, so if `out_ready` stays high the module sends
+one word per clock.
 
 ## Files
 
-| File | Description |
-|------|-------------|
-| `word_sender.sv` | The module |
-| `tb_word_sender.sv` | Self-checking testbench |
-| `README.md` | This document |
-| `.gitignore` | Keeps generated Vivado folders out of git |
-
-## Moving the project to another PC
-
-The repository keeps only the `.xpr` and the sources; everything Vivado
-regenerates is in `.gitignore`.
-
-1. Make sure all sources live **inside** the project folder (in
-   `WordSender.srcs/`). Files added from elsewhere without
-   *Copy sources into project* are stored as absolute paths and will be
-   missing on the other machine.
-2. `git clone` the repository on the new PC and open the `.xpr`.
-3. Vivado recreates the run, cache and simulation folders on the first
-   simulation or synthesis run.
+- `WordSender.srcs/sources_1/new/wordSender.sv`: the module
+- `WordSender.srcs/sim_1/new/tb_wordSender.sv`: the testbench
+- `WordSender.xpr`: the Vivado project
 
 ## Next steps
 
-This module is the "send" half of the Ascon sequencer. The full sequencer
-chains several of these phases (key → nonce → associated data → message),
-adds a mirrored "receive" side for the ciphertext and tag, and supports
-variable lengths with byte-valid masks on the last word.
-
-## License
-
-Personal learning project. Add a license of your choice if you publish it.
+- Finish the testbench with a slow receiver and checks on word order.
+- Drive `out_last` and `busy`.
+- Reuse the same structure for the Ascon sequencer (key, nonce, associated
+  data, message) and add a receive side for the ciphertext and tag.
