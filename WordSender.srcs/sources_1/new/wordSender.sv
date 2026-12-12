@@ -5,16 +5,16 @@ module word_sender(
     input logic[127:0] data_in,
     input logic[127:0] key_in,
     
-    input logic out_ready,
-    output logic out_valid,
+    input logic bdi_ready,
+    output logic bdi_valid,
     
     input logic key_ready,
     output logic key_valid,
 
-    output logic[31:0] out_data,
+    output logic[31:0] bdi,
     output logic[31:0] key_out,
     
-    output logic out_last,
+    output logic bdi_eot,
     output logic busy,
     output logic done,
     output logic[3:0] mode
@@ -34,9 +34,9 @@ module word_sender(
             state <= IDLE;
             
             index <= 1;
-            out_valid <= 0;
+            bdi_valid <= 0;
             key_valid <= 0;
-            out_last <= 0;
+            bdi_eot <= 0;
             
             busy <= 0;
             done <= 0;
@@ -78,13 +78,13 @@ module word_sender(
                     end
                     
                     SEND: begin
-                        if(out_valid && out_ready) begin
+                        if(bdi_valid && bdi_ready) begin
                             if(index == 3) begin
                                 state <= DONE;
-                                out_valid <= 0;
+                                bdi_valid <= 0;
                             end else begin
                                 index <= index + 1;
-                                out_data <= data_in[32*(index+1) +:32];
+                                bdi <= data_in[32*(index+1) +:32];
                             end
                         end
                     end
