@@ -41,7 +41,7 @@ module word_sender(
     localparam NONCE = 3'd2;
     localparam MSG = 3'd3;
     localparam TAG = 3'd4;
-    localparam DONE = 3'd4;
+    localparam DONE = 3'd5;
 
     
     logic[3:0] state;
