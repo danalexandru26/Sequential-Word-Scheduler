@@ -1,25 +1,33 @@
-module word_sennder(
-    input wire clk,
-    input wire rst,
-    input wire start,
-    input wire[127:0] data_in,
+module word_sender(
+    input logic clk,
+    input logic rst,
+    input logic start,
+    input logic[127:0] data_in,
+    input logic[127:0] key_in,
     
-    input wire out_ready,
-    output reg out_valid,
+    input logic out_ready,
+    output logic out_valid,
+    
+    input logic key_ready,
+    output logic key_valid,
 
-    output reg[31:0] out_data,
-
-    output reg out_last,
-    output reg busy,
-    output reg done
+    output logic[31:0] out_data,
+    output logic[31:0] key_out,
+    
+    output logic out_last,
+    output logic busy,
+    output logic done,
+    output logic[3:0] mode
 );
 
-    localparam IDLE = 2'd0;
-    localparam SEND = 2'd1;
-    localparam DONE = 2'd2;
+    localparam IDLE = 8'd0;
+    localparam KEY = 8'd1;
+    localparam SEND = 8'd2;
+    localparam DONE = 8'd3;
+
     
-    reg[1:0] state;
-    reg[1:0] index;
+    logic[1:0] state;
+    logic[1:0] index;
     
     always_ff @(posedge clk or negedge rst) begin
         if(!rst) begin
@@ -27,6 +35,7 @@ module word_sennder(
             
             index <= 1;
             out_valid <= 0;
+            key_valid <= 0;
             out_last <= 0;
             
             busy <= 0;
@@ -36,11 +45,35 @@ module word_sennder(
             case(state)
                     IDLE: begin
                         if(start == 1'b1) begin
-                            state <= SEND;
-                           
+                            //Begin Key Transfer.
+                            state <= KEY;
+                            
+                            // Set Mode and Busy status.
+                            mode <= 1;
+                            busy <= 1;
+                            
+                            // Key Transfer Preamble. Schedule the first 32-bit word.
                             index <= 0;
-                            out_data <= data_in[31:0];
-                            out_valid <= 1;
+                            key_out <= key_in[31:0];
+                            key_valid <= 1;
+                        end
+                    end
+                    
+                    KEY: begin
+                        // Activates the core's encryption pathway. Reset to 0 to prevent spurious core wake-up.
+                        mode <= 0;
+                        if(key_valid && key_ready) begin
+                            if(index == 3) begin
+                                state <= SEND;
+                                
+                                // Prepare the word scheduler for nonce transfer.
+                                key_valid <= 0;
+                                index <= 0;
+                                
+                            end else begin
+                                index <= index + 1;
+                                key_out <= key_in[(index+1)*32 +: 32];
+                            end
                         end
                     end
                     

@@ -26,5 +26,12 @@ module tb_wordSender;
         .done(done),
         .out_data(out_data)
     );
-
+    
+    always #5 clk = ~clk;
+    
+    initial begin
+        data_in = 128'hDDDD_DDDD_CCCC_CCCC_BBBB_BBBB_AAAA_AAAA;
+        #20;
+        $finish;
+    end
 endmodule
