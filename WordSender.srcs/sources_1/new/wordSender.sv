@@ -6,7 +6,7 @@ module word_sender(
     input logic[127:0] key_in,
     
     input logic bdi_ready,
-    output logic bdi_valid,
+    output logic[3:0] bdi_valid,
     
     input logic key_ready,
     output logic key_valid,
@@ -28,18 +28,19 @@ module word_sender(
     localparam DONE = 8'd4;
 
     
-    logic[1:0] state;
+    logic[7:0] state;
     logic[1:0] index;
     
     always_ff @(posedge clk or negedge rst) begin
         if(!rst) begin
             state <= IDLE;
             
-            index <= 1;
+            index <= 0;
             bdi_valid <= 0;
             key_valid <= 0;
             bdi_eot <= 0;
             
+            mode <= 0;
             busy <= 0;
             done <= 0;
         end else begin
@@ -94,6 +95,7 @@ module word_sender(
                             index <= index + 1;
                             bdi <= nonce_in[(index+1)*32 +:32];
                             
+                            //Next 32-bit nonce word is the last. Schedule bdi_eot.
                             if(index == 2) begin
                                 bdi_eot <= 1;
                             end
