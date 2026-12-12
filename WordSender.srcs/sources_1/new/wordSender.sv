@@ -2,7 +2,7 @@ module word_sender(
     input logic clk,
     input logic rst,
     input logic start,
-    input logic[127:0] data_in,
+    input logic[127:0] nonce_in,
     input logic[127:0] key_in,
     
     input logic bdi_ready,
@@ -15,6 +15,7 @@ module word_sender(
     output logic[31:0] key_out,
     
     output logic bdi_eot,
+    output logic[3:0] bdi_type,
     output logic busy,
     output logic done,
     output logic[3:0] mode
@@ -22,8 +23,9 @@ module word_sender(
 
     localparam IDLE = 8'd0;
     localparam KEY = 8'd1;
-    localparam SEND = 8'd2;
-    localparam DONE = 8'd3;
+    localparam NONCE = 8'd2;
+    localparam SEND = 8'd3;
+    localparam DONE = 8'd4;
 
     
     logic[1:0] state;
@@ -64,12 +66,16 @@ module word_sender(
                         mode <= 0;
                         if(key_valid && key_ready) begin
                             if(index == 3) begin
-                                state <= SEND;
+                                state <= NONCE;
                                 
                                 // Prepare the word scheduler for nonce transfer.
                                 key_valid <= 0;
                                 index <= 0;
                                 
+                                bdi_valid <= 4'hF;
+                                bdi_type <= 1;                               
+                                
+                                bdi <= nonce_in[31:0];
                             end else begin
                                 index <= index + 1;
                                 key_out <= key_in[(index+1)*32 +: 32];
@@ -77,17 +83,23 @@ module word_sender(
                         end
                     end
                     
-                    SEND: begin
-                        if(bdi_valid && bdi_ready) begin
-                            if(index == 3) begin
-                                state <= DONE;
-                                bdi_valid <= 0;
-                            end else begin
-                                index <= index + 1;
-                                bdi <= data_in[32*(index+1) +:32];
+                   NONCE: begin
+                    if(bdi_valid != 0 && bdi_ready) begin
+                        if(index == 3) begin
+                            state <= DONE;
+                            
+                            bdi_valid <= 0;
+                            bdi_eot <= 0;
+                        end else begin
+                            index <= index + 1;
+                            bdi <= nonce_in[(index+1)*32 +:32];
+                            
+                            if(index == 2) begin
+                                bdi_eot <= 1;
                             end
                         end
                     end
+                   end
                     
                     DONE: begin
                         done <= 1;
