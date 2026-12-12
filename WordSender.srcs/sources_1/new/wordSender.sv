@@ -2,33 +2,46 @@ module word_sender(
     input logic clk,
     input logic rst,
     input logic start,
-    input logic[127:0] nonce_in,
-    input logic[127:0] key_in,
     
+    input logic[127:0] key_in,
+    input logic[127:0] nonce_in,
+    input logic[127:0] msg_in,
+    input logic[31:0] bdo,
+    output logic[127:0] ct_out,
+    
+    // Ciphertext
+    input logic bdo_valid,
+    output logic bdo_ready,
+    
+
     input logic bdi_ready,
     output logic[3:0] bdi_valid,
     
+    // Key handshake signals.
     input logic key_ready,
     output logic key_valid,
 
+    // 32-bit Output registers for key and data.
     output logic[31:0] bdi,
     output logic[31:0] key_out,
     
+    // Flow control signals.
     output logic bdi_eot,
+    output logic bdi_eoi,
     output logic[3:0] bdi_type,
     output logic busy,
     output logic done,
     output logic[3:0] mode
 );
 
-    localparam IDLE = 8'd0;
-    localparam KEY = 8'd1;
-    localparam NONCE = 8'd2;
-    localparam SEND = 8'd3;
-    localparam DONE = 8'd4;
+    localparam IDLE = 2'd0;
+    localparam KEY = 2'd1;
+    localparam NONCE = 2'd2;
+    localparam MSG = 2'd3;
+    localparam DONE = 2'd4;
 
     
-    logic[7:0] state;
+    logic[2:0] state;
     logic[1:0] index;
     
     always_ff @(posedge clk or negedge rst) begin
@@ -48,7 +61,7 @@ module word_sender(
             case(state)
                     IDLE: begin
                         if(start == 1'b1) begin
-                            //Begin Key Transfer.
+                            // Begin key transfer.
                             state <= KEY;
                             
                             // Set Mode and Busy status.
@@ -95,7 +108,7 @@ module word_sender(
                             index <= index + 1;
                             bdi <= nonce_in[(index+1)*32 +:32];
                             
-                            //Next 32-bit nonce word is the last. Schedule bdi_eot.
+                            // Next 32-bit nonce word is the last. Schedule bdi_eot.
                             if(index == 2) begin
                                 bdi_eot <= 1;
                             end
