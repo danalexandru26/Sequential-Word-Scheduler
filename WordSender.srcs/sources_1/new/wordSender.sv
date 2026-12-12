@@ -52,10 +52,12 @@ module word_sender(
             bdi_valid <= 0;
             key_valid <= 0;
             bdi_eot <= 0;
-            
+            bdo_ready <= 0;
+                        
             mode <= 0;
             busy <= 0;
             done <= 0;
+
         end else begin
             done <= 0;
             case(state)
@@ -100,10 +102,17 @@ module word_sender(
                    NONCE: begin
                     if(bdi_valid != 0 && bdi_ready) begin
                         if(index == 3) begin
-                            state <= DONE;
+                            state <= MSG;
                             
-                            bdi_valid <= 0;
+                            index <= 0;
+                            bdi_valid <= 4'hF;
+                            bdi_type <= 3;
                             bdi_eot <= 0;
+                            
+                            // Ready to receive produced ciphertext word.
+                            bdo_ready <= 1;
+                            bdi <= msg_in[31:0];  
+                          
                         end else begin
                             index <= index + 1;
                             bdi <= nonce_in[(index+1)*32 +:32];
@@ -115,7 +124,11 @@ module word_sender(
                         end
                     end
                    end
-                    
+                   
+                   MSG: begin
+                   
+                   end
+                      
                     DONE: begin
                         done <= 1;
                         busy <= 0;
