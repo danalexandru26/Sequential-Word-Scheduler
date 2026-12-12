@@ -126,7 +126,27 @@ module word_sender(
                    end
                    
                    MSG: begin
-                   
+                        if(bdi_valid != 0 && bdi_ready) begin
+                            // Store incoming ciphertext
+                            ct_out[index*32 +:32] <= bdo;
+                            
+                            if(index == 3) begin
+                                state <= DONE;
+                                
+                                bdi_valid <= 0;
+                                bdi_eot <= 0;
+                                bdi_eoi <= 1;
+                                
+                            end else begin
+                                index <= index + 1;
+                                bdi <= msg_in[(index+1)*32 +:32];
+                                
+                                if(index == 2) begin
+                                    bdi_eot <= 1;
+                                    bdi_eoi <= 1;
+                                end
+                            end
+                        end
                    end
                       
                     DONE: begin
