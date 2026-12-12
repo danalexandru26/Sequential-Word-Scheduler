@@ -34,14 +34,14 @@ module word_sender(
     output logic[3:0] mode
 );
 
-    localparam IDLE = 2'd0;
-    localparam KEY = 2'd1;
-    localparam NONCE = 2'd2;
-    localparam MSG = 2'd3;
-    localparam DONE = 2'd4;
+    localparam IDLE = 3'd0;
+    localparam KEY = 3'd1;
+    localparam NONCE = 3'd2;
+    localparam MSG = 3'd3;
+    localparam DONE = 3'd4;
 
     
-    logic[2:0] state;
+    logic[3:0] state;
     logic[1:0] index;
     
     always_ff @(posedge clk or negedge rst) begin
@@ -52,6 +52,7 @@ module word_sender(
             bdi_valid <= 0;
             key_valid <= 0;
             bdi_eot <= 0;
+            bdi_eoi <= 0;
             bdo_ready <= 0;
                         
             mode <= 0;
@@ -135,7 +136,7 @@ module word_sender(
                                 
                                 bdi_valid <= 0;
                                 bdi_eot <= 0;
-                                bdi_eoi <= 1;
+                                bdi_eoi <= 0;
                                 
                             end else begin
                                 index <= index + 1;
