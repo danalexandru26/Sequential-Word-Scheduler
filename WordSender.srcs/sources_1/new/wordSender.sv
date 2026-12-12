@@ -8,6 +8,7 @@ module word_sender(
     input logic[127:0] msg_in,
     input logic[31:0] bdo,
     output logic[127:0] ct_out,
+    output logic[63:0] tag_out,
     
     // Ciphertext
     input logic bdo_valid,
@@ -29,6 +30,7 @@ module word_sender(
     output logic bdi_eot,
     output logic bdi_eoi,
     output logic[3:0] bdi_type,
+    input logic[3:0] bdo_type,
     output logic busy,
     output logic done,
     output logic[3:0] mode
@@ -38,11 +40,12 @@ module word_sender(
     localparam KEY = 3'd1;
     localparam NONCE = 3'd2;
     localparam MSG = 3'd3;
+    localparam TAG = 3'd4;
     localparam DONE = 3'd4;
 
     
     logic[3:0] state;
-    logic[1:0] index;
+    logic[2:0] index;
     
     always_ff @(posedge clk or negedge rst) begin
         if(!rst) begin
@@ -132,8 +135,9 @@ module word_sender(
                             ct_out[index*32 +:32] <= bdo;
                             
                             if(index == 3) begin
-                                state <= DONE;
+                                state <= TAG;
                                 
+                                index <= 0;
                                 bdi_valid <= 0;
                                 bdi_eot <= 0;
                                 bdi_eoi <= 0;
@@ -148,6 +152,23 @@ module word_sender(
                                 end
                             end
                         end
+                   end
+                   
+                   TAG: begin
+                      if(bdo_valid && bdo_ready && bdo_type == 4) begin
+                        index <= index + 1;
+                        
+                        if(index < 2) begin
+                            tag_out[32*index +: 32] <= bdo;
+                        end
+                        
+                        if(index == 3) begin
+                            state <= DONE;
+                            
+                            index <= 0;
+                            bdo_ready <= 0;
+                        end
+                      end
                    end
                       
                     DONE: begin
