@@ -2,4 +2,79 @@
 
 module tb_wordSender;
 
+    // IP Clocking and Control
+    logic clk;
+    logic rst;
+    logic start;
+
+    logic[127:0] key_in;
+    logic[127:0] nonce_in;
+    logic[127:0] msg_in;
+    logic[31:0] bdo;
+    logic[127:0] ct_out;
+    logic[63:0] tag_out;
+
+    // Ciphertext
+    logic bdo_valid;
+    logic bdo_ready;
+
+    logic bdi_ready;
+    logic[3:0] bdi_valid;
+
+    // Key handshake signals.
+    logic key_ready;
+    logic key_valid;
+
+    // 32-bit  registers for key and data.
+    logic[31:0] bdi;
+    logic[31:0] key_out;
+
+    // Flow control signals.
+    logic bdi_eot;
+    logic bdi_eoi;
+    logic[3:0] bdi_type;
+    logic[3:0] bdo_type;
+    logic busy;
+    logic done;
+    logic[3:0] mode;
+    
+    word_sender uut (
+        .clk(clk),
+        .rst(rst),
+        .start(start),
+
+        .key_in(key_in),
+        .nonce_in(nonce_in),
+        .msg_in(msg_in),
+        .bdo(bdo),
+        .ct_out(ct_out),
+        .tag_out(tag_out),
+
+        .bdo_valid(bdo_valid),
+        .bdo_ready(bdo_ready),
+
+        .bdi_ready(bdi_ready),
+        .bdi_valid(bdi_valid),
+
+        .key_ready(key_ready),
+        .key_valid(key_valid),
+
+        .bdi(bdi),
+        .key_out(key_out),
+
+        .bdi_eot(bdi_eot),
+        .bdi_eoi(bdi_eoi),
+        .bdi_type(bdi_type),
+        .bdo_type(bdo_type),
+        .busy(busy),
+        .done(done),
+        .mode(mode)    
+    );
+
+    initial begin
+        
+        $finish;
+    end
+    
+
 endmodule

@@ -1,0 +1,16 @@
+{
+    "name": "Sequential-Word-Scheduler",
+    "targets": {
+        "vivado": {
+            "interpreter": "tcl",
+            "command": [
+                "import_vivado -vivado {c:/AMDDesignTools/2025.2.1} {WordSender.xpr}"
+            ],
+            // TODO: Add a Vivado library dependency to make Xilinx libraries available, e.g.,
+            // "dependencies": [{"Vivado": [
+            //     Add your libraries here
+            // ]}],
+            "autoRefresh": true
+        }
+    }
+}

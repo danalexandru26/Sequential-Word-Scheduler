@@ -46,8 +46,8 @@ module word_sender(
     logic[3:0] state;
     logic[2:0] index;
     
-    always_ff @(posedge clk or negedge rst) begin
-        if(!rst) begin
+    always_ff @(posedge clk or posedge rst) begin
+        if(rst) begin
             state <= IDLE;
 
             index <= 0;
