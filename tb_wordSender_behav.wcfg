@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_wordSender_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="\$unit_ascon_core_flat_sv_3009254663 " />
+            <top_module name="glbl" />
+            <top_module name="tb_wordSender" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="204.601 ns"></ZoomEndTime>
+      <Cursor1Time time="14.000 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="166"></NameColumnWidth>
+      <ValueColumnWidth column_width="90"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="34" />
+   <wvobject fp_name="/tb_wordSender/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/start" type="logic">
+      <obj_property name="ElementShortName">start</obj_property>
+      <obj_property name="ObjectShortName">start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/key_in" type="array">
+      <obj_property name="ElementShortName">key_in[127:0]</obj_property>
+      <obj_property name="ObjectShortName">key_in[127:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/nonce_in" type="array">
+      <obj_property name="ElementShortName">nonce_in[127:0]</obj_property>
+      <obj_property name="ObjectShortName">nonce_in[127:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/msg_in" type="array">
+      <obj_property name="ElementShortName">msg_in[127:0]</obj_property>
+      <obj_property name="ObjectShortName">msg_in[127:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdo" type="array">
+      <obj_property name="ElementShortName">bdo[31:0]</obj_property>
+      <obj_property name="ObjectShortName">bdo[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/ct_out" type="array">
+      <obj_property name="ElementShortName">ct_out[127:0]</obj_property>
+      <obj_property name="ObjectShortName">ct_out[127:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/tag_out" type="array">
+      <obj_property name="ElementShortName">tag_out[63:0]</obj_property>
+      <obj_property name="ObjectShortName">tag_out[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdo_valid" type="logic">
+      <obj_property name="ElementShortName">bdo_valid</obj_property>
+      <obj_property name="ObjectShortName">bdo_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdo_ready" type="logic">
+      <obj_property name="ElementShortName">bdo_ready</obj_property>
+      <obj_property name="ObjectShortName">bdo_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdi_ready" type="logic">
+      <obj_property name="ElementShortName">bdi_ready</obj_property>
+      <obj_property name="ObjectShortName">bdi_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdi_valid" type="array">
+      <obj_property name="ElementShortName">bdi_valid[3:0]</obj_property>
+      <obj_property name="ObjectShortName">bdi_valid[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/key_ready" type="logic">
+      <obj_property name="ElementShortName">key_ready</obj_property>
+      <obj_property name="ObjectShortName">key_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/key_valid" type="logic">
+      <obj_property name="ElementShortName">key_valid</obj_property>
+      <obj_property name="ObjectShortName">key_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdi" type="array">
+      <obj_property name="ElementShortName">bdi[31:0]</obj_property>
+      <obj_property name="ObjectShortName">bdi[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/key_out" type="array">
+      <obj_property name="ElementShortName">key_out[31:0]</obj_property>
+      <obj_property name="ObjectShortName">key_out[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdi_eot" type="logic">
+      <obj_property name="ElementShortName">bdi_eot</obj_property>
+      <obj_property name="ObjectShortName">bdi_eot</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdi_eoi" type="logic">
+      <obj_property name="ElementShortName">bdi_eoi</obj_property>
+      <obj_property name="ObjectShortName">bdi_eoi</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdi_type" type="array">
+      <obj_property name="ElementShortName">bdi_type[3:0]</obj_property>
+      <obj_property name="ObjectShortName">bdi_type[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/bdo_type" type="array">
+      <obj_property name="ElementShortName">bdo_type[3:0]</obj_property>
+      <obj_property name="ObjectShortName">bdo_type[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/busy" type="logic">
+      <obj_property name="ElementShortName">busy</obj_property>
+      <obj_property name="ObjectShortName">busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/done" type="logic">
+      <obj_property name="ElementShortName">done</obj_property>
+      <obj_property name="ObjectShortName">done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/mode" type="array">
+      <obj_property name="ElementShortName">mode[3:0]</obj_property>
+      <obj_property name="ObjectShortName">mode[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/fsm_q" type="array">
+      <obj_property name="ElementShortName">fsm_q[4:0]</obj_property>
+      <obj_property name="ObjectShortName">fsm_q[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/round_cnt_q" type="array">
+      <obj_property name="ElementShortName">round_cnt_q[3:0]</obj_property>
+      <obj_property name="ObjectShortName">round_cnt_q[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/word_cnt_q" type="array">
+      <obj_property name="ElementShortName">word_cnt_q[3:0]</obj_property>
+      <obj_property name="ObjectShortName">word_cnt_q[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/msg_pad_q" type="logic">
+      <obj_property name="ElementShortName">msg_pad_q</obj_property>
+      <obj_property name="ObjectShortName">msg_pad_q</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/eoi_q" type="logic">
+      <obj_property name="ElementShortName">eoi_q</obj_property>
+      <obj_property name="ObjectShortName">eoi_q</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/msg_pad_d" type="logic">
+      <obj_property name="ElementShortName">msg_pad_d</obj_property>
+      <obj_property name="ObjectShortName">msg_pad_d</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/add_msg_pad" type="logic">
+      <obj_property name="ElementShortName">add_msg_pad</obj_property>
+      <obj_property name="ObjectShortName">add_msg_pad</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/abs_msg" type="logic">
+      <obj_property name="ElementShortName">abs_msg</obj_property>
+      <obj_property name="ObjectShortName">abs_msg</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/dom_sep_done" type="logic">
+      <obj_property name="ElementShortName">dom_sep_done</obj_property>
+      <obj_property name="ObjectShortName">dom_sep_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_wordSender/core/idle_done" type="logic">
+      <obj_property name="ElementShortName">idle_done</obj_property>
+      <obj_property name="ObjectShortName">idle_done</obj_property>
+   </wvobject>
+</wave_config>

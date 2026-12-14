@@ -99,4 +99,37 @@ module tb_wordSender;
         .auth_valid()
     );
     
+    always #5 clk = ~clk;
+    
+    
+    task default_initialize();
+        clk = 0;
+        key_in = 0;
+        nonce_in = 0;
+        msg_in = 0;
+        #10;
+        rst = 1;
+        start = 0;
+        #10;
+        rst = 0;
+        #10;
+    endtask
+    
+    task key_stimulus();
+        key_in   = 128'h0f0e0d0c_0b0a0908_07060504_03020100;
+        nonce_in = 128'h1f1e1d1c_1b1a1918_17161514_13121110;
+        msg_in   = 128'h2f2e2d2c_2b2a2928_27262524_23222120;
+        #10; start = 1;
+        #10; start = 0;
+        #10;
+    endtask 
+    
+    initial begin
+        default_initialize();
+        key_stimulus();
+        wait(done);
+        
+        $finish;
+    end
+    
 endmodule

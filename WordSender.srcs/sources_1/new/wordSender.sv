@@ -56,6 +56,13 @@ module word_sender(
             bdi_eot <= 0;
             bdi_eoi <= 0;
             bdo_ready <= 0;
+            
+            bdi_type <= 0;
+            bdi      <= 0;
+            key_out  <= 0;
+            
+            ct_out <= 0;
+            tag_out <= 0;
                         
             mode <= 0;
             busy <= 0;
