@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 
 module tb_wordSender;
+<<<<<<< HEAD
     
     reg clk = 0;
     reg rst = 0;
@@ -34,5 +35,7 @@ module tb_wordSender;
         
        #100 $finish;
     end
+=======
+>>>>>>> 5c62e5014f6ba16a91c1c99ed72a263f82c4778c
 
 endmodule
