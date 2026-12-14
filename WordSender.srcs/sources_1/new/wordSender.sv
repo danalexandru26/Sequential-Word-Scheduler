@@ -1,10 +1,4 @@
 module word_sender(
-<<<<<<< HEAD
-    input wire clk,
-    input wire rst,
-    input wire start,
-    input wire[127:0] data_in,
-=======
     input logic clk,
     input logic rst,
     input logic start,
@@ -19,19 +13,13 @@ module word_sender(
     // Ciphertext
     input logic bdo_valid,
     output logic bdo_ready,
->>>>>>> 5c62e5014f6ba16a91c1c99ed72a263f82c4778c
     
-
-<<<<<<< HEAD
-    output reg[31:0] data_out,
-=======
     input logic bdi_ready,
     output logic[3:0] bdi_valid,
     
     // Key handshake signals.
     input logic key_ready,
     output logic key_valid,
->>>>>>> 5c62e5014f6ba16a91c1c99ed72a263f82c4778c
 
     // 32-bit Output registers for key and data.
     output logic[31:0] bdi,
@@ -61,16 +49,7 @@ module word_sender(
     always_ff @(posedge clk or negedge rst) begin
         if(!rst) begin
             state <= IDLE;
-            
-<<<<<<< HEAD
-            index <=  2'd0;
-            out_valid <=  2'd0;
-            out_last <=  2'd0;
-            
-            busy <=  2'd0;
-            done <=  2'd0;
-            data_out <= 2'd0;
-=======
+
             index <= 0;
             bdi_valid <= 0;
             key_valid <= 0;
@@ -82,7 +61,6 @@ module word_sender(
             busy <= 0;
             done <= 0;
 
->>>>>>> 5c62e5014f6ba16a91c1c99ed72a263f82c4778c
         end else begin
             done <= 0;
             case(state)
@@ -97,13 +75,8 @@ module word_sender(
                             
                             // Key Transfer Preamble. Schedule the first 32-bit word.
                             index <= 0;
-<<<<<<< HEAD
-                            data_out <= data_in[31:0];
-                            out_valid <= 1;
-=======
                             key_out <= key_in[31:0];
                             key_valid <= 1;
->>>>>>> 5c62e5014f6ba16a91c1c99ed72a263f82c4778c
                         end
                     end
                     
@@ -124,11 +97,7 @@ module word_sender(
                                 bdi <= nonce_in[31:0];
                             end else begin
                                 index <= index + 1;
-<<<<<<< HEAD
-                                data_out <= data_in[32*(index+1) +:32];
-=======
                                 key_out <= key_in[(index+1)*32 +: 32];
->>>>>>> 5c62e5014f6ba16a91c1c99ed72a263f82c4778c
                             end
                         end
                     end
