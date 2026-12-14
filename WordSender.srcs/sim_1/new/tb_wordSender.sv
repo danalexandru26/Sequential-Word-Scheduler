@@ -71,10 +71,32 @@ module tb_wordSender;
         .mode(mode)    
     );
 
-    initial begin
-        
-        $finish;
-    end
-    
+        ascon_core core (
+        .clk(clk),
+        .rst(rst),
 
+        .key(key_out),
+        .key_valid(key_valid),
+        .key_ready(key_ready),
+
+        .bdi(bdi),
+        .bdi_valid(bdi_valid),
+        .bdi_ready(bdi_ready),
+        .bdi_type(bdi_type),
+        .bdi_eot(bdi_eot),
+        .bdi_eoi(bdi_eoi),
+
+        .mode(mode),
+
+        .bdo(bdo),
+        .bdo_valid(bdo_valid),
+        .bdo_ready(bdo_ready),
+        .bdo_type(bdo_type),
+        .bdo_eot(),
+        .bdo_eoo(1'b0),
+
+        .auth(),
+        .auth_valid()
+    );
+    
 endmodule
