@@ -29,7 +29,7 @@ budget.
 
 | Port | Dir | Width | Description |
 |------|-----|-------|-------------|
-| `clk`, `rst` | in | 1 | Clock, asynchronous active-low reset |
+| `clk`, `rst` | in | 1 | Clock, asynchronous active-high reset (shared with the core) |
 | `start` | in | 1 | Starts one encryption |
 | `key_in`, `nonce_in`, `msg_in` | in | 128 | Key, nonce and plaintext |
 | `ct_out` | out | 128 | Ciphertext |
@@ -45,12 +45,46 @@ budget.
 The design is checked against the official Ascon known-answer tests
 (`LWC_AEAD_KAT_128_128.txt`). KAT Count 529 (16-byte message, no associated
 data) matches for both ciphertext and tag, including three encryptions run
-back to back.
+back to back. The testbench connects the scheduler to the Ascon core and runs
+KAT 529 in Vivado xsim.
+
+## Ascon core and the xsim workaround
+
+The core is included as a single flattened file,
+`ascon_core_flat_xim.sv`: the five upstream source files (`config.sv`,
+`functions.sv`, `register.sv`, `asconp.sv`, `ascon_core.sv`) joined in that
+order, configured for one round per cycle and a 32-bit bus.
+
+Vivado 2025.2.1 xsim does not simulate the unmodified core correctly. In the
+core's flag-update `always_comb` block, xsim never re-evaluates `msg_pad_d`
+and `ad_pad_d` after time zero, so both stay `X`. `msg_pad_q` then stays `X`,
+the core never leaves `PRO_MSG`, and the tag is never produced. The same
+unmodified core passes in Verilator and Icarus Verilog, so this is a simulator
+issue and not a design error.
+
+Two changes were made to the flattened core:
+
+1. `msg_pad_d` and `ad_pad_d` were taken out of the large flag-update
+   `always_comb` and each given its own small `always_comb` block with the
+   same logic (hold the old value, clear on `idle_done`, set on
+   `add_msg_pad` / `add_ad_pad`). This is the change that fixes the
+   simulation.
+2. The `reg_flags_i` instance of the `register` module, which used
+   concatenated ports, was replaced by an equivalent `always_ff` with the
+   same asynchronous active-high reset. This was tried first and did not fix
+   the problem on its own, but it is functionally identical and was kept.
+
+Neither change alters the core's behaviour; both describe the same
+flip-flops and logic as upstream. The original upstream file should still be
+used for other simulators and as the reference.
 
 ## Project layout
 
 - `WordSender.srcs/sources_1/new/wordSender.sv`: scheduler
-- `WordSender.srcs/sim_1/new/tb_wordSender.sv`: testbench
+- `WordSender.srcs/sources_1/new/ascon_core_flat_xim.sv`: flattened Ascon
+  core with the xsim workaround
+- `WordSender.srcs/sim_1/new/tb_wordSender.sv`: testbench (scheduler + core,
+  KAT 529)
 - `WordSender.xpr`: Vivado project
 
 Only the project file and sources are tracked. Vivado regenerates its
