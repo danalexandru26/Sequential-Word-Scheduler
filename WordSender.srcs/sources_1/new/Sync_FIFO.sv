@@ -11,12 +11,12 @@ module Sync_FIFO #(parameter WIDTH = 37, parameter DEPTH = 16)(
     output logic empty
 );
     logic[WIDTH:0] memory[DEPTH-1:0];
-    logic[5:0] rd_ptr = 'd0;
-    logic[5:0] wr_ptr = 'd0;
+    logic[4:0] rd_ptr = 'd0;
+    logic[4:0] wr_ptr = 'd0;
 
-    assign full = (wr_ptr[4] == rd_ptr[4]) && (wr_ptr[3:0] == rd_ptr[3:0]);
+    assign full = (wr_ptr[4] != rd_ptr[4]) && (wr_ptr[3:0] == rd_ptr[3:0]);
     assign empty = (wr_ptr == rd_ptr);
-    assign dout = empty? memory[rd_ptr] : 'd0;
+    assign dout = empty ? 'd0 : memory[rd_ptr];
 
     always_ff @(posedge clk or posedge rst) begin
         if(rst) begin
