@@ -10,10 +10,10 @@ module Sync_FIFO #(parameter WIDTH = 37, parameter DEPTH = 16)(
     output logic[WIDTH:0] dout,
     output logic empty
 );
-    logic[WIDTH:0] memory[DEPTH:0];
+    logic[WIDTH:0] memory[DEPTH-1:0];
     logic[4:0] count = 'd0;
 
-    assign full = (count == WIDTH);
+    assign full = (count == DEPTH);
     assign empty = (count == 0);
 
     always_ff @(posedge clk or posedge rst) begin
