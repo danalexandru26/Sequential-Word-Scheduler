@@ -79,26 +79,20 @@ module word_sender(
                         
             mode <= 0;
             busy <= 0;
-            done <= 0;
-            
-            fifo_last <= 0;
-            fifo_rd <= 0;
-            fifo_keep <= 'd0;
-            fifo_data <= 'd0;
-            
+            done <= 0;   
         end else begin
             done <= 0;
             case(state)
                     IDLE: begin
                         if(start == 1'b1) begin
-                            // Begin key transfer.
+                            // Begin key transfer
                             state <= KEY;
                             
-                            // Set Mode and Busy status.
+                            // Set Mode and Busy status
                             mode <= 1;
                             busy <= 1;
                             
-                            // Key Transfer Preamble. Schedule the first 32-bit word.
+                            // Key Transfer Preamble. Schedule the first 32-bit word
                             index <= 0;
                             key_out <= key_in[31:0];
                             key_valid <= 1;
@@ -106,13 +100,13 @@ module word_sender(
                     end
                     
                     KEY: begin
-                        // Activates the core's encryption pathway. Reset to 0 to prevent spurious core wake-up.
+                        // Activates the core's encryption pathway. Reset to 0 to prevent spurious core wake-up
                         mode <= 0;
                         if(key_valid && key_ready) begin
                             if(index == 3) begin
                                 state <= NONCE;
                                 
-                                // Prepare the word scheduler for nonce transfer.
+                                // Prepare the word scheduler for nonce transfer
                                 key_valid <= 0;
                                 index <= 0;
                                 
@@ -132,11 +126,12 @@ module word_sender(
                         if(index == 3) begin
                             state <= MSG;
                             
+                            bdi_valid <= 'd0;
                             index <= 0;
                             bdi_type <= 3;
                             bdi_eot <= 0;
                             
-                            // Ready to receive produced ciphertext word.
+                            // Ready to receive produced ciphertext word
                             bdo_ready <= 1;
                           
                         end else begin
