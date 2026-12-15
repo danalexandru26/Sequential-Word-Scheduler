@@ -1,40 +1,47 @@
 module word_sender(
-    input logic clk,
-    input logic rst,
-    input logic start,
-    
-    input logic[127:0] key_in,
-    input logic[127:0] nonce_in,
-    input logic[36:0] fifo_dout,
-    input logic fifo_empty,
-    input logic[31:0] bdo,
-    output logic[127:0] ct_out,
-    output logic[63:0] tag_out,
-    output logic fifo_rd,
-    
-    // Ciphertext
-    input logic bdo_valid,
-    output logic bdo_ready,
-    
-    input logic bdi_ready,
-    output logic[3:0] bdi_valid,
-    
-    // Key handshake signals.
-    input logic key_ready,
-    output logic key_valid,
+    // Clock and reset
+    input  logic         clk,
+    input  logic         rst,
 
-    // 32-bit Output registers for key and data.
-    output logic[31:0] bdi,
-    output logic[31:0] key_out,
-    
-    // Flow control signals.
-    output logic bdi_eot,
-    output logic bdi_eoi,
-    output logic[3:0] bdi_type,
-    input logic[3:0] bdo_type,
-    output logic busy,
-    output logic done,
-    output logic[3:0] mode
+    // Control and status
+    input  logic         start,
+    output logic         busy,
+    output logic         done,
+
+    // Key and nonce (from registers)
+    input  logic [127:0] key_in,
+    input  logic [127:0] nonce_in,
+
+    // Input FIFO (message words, FWFT)
+    input  logic [36:0]  fifo_dout,     // {last, keep[3:0], data[31:0]}
+    input  logic         fifo_empty,
+    output logic         fifo_rd,
+
+    // Ascon core: mode
+    output logic [3:0]   mode,
+
+    // Ascon core: key bus
+    output logic [31:0]  key_out,
+    output logic         key_valid,
+    input  logic         key_ready,
+
+    // Ascon core: bdi bus (nonce and message in)
+    output logic [31:0]  bdi,
+    output logic [3:0]   bdi_valid,     // byte valid, bit 0 = bdi[7:0]
+    input  logic         bdi_ready,
+    output logic [3:0]   bdi_type,
+    output logic         bdi_eot,
+    output logic         bdi_eoi,
+
+    // Ascon core: bdo bus (ciphertext and tag out)
+    input  logic [31:0]  bdo,
+    input  logic         bdo_valid,
+    output logic         bdo_ready,
+    input  logic [3:0]   bdo_type,
+
+    // Results
+    output logic [127:0] ct_out,
+    output logic [63:0]  tag_out
 );
 
     localparam IDLE = 3'd0;
