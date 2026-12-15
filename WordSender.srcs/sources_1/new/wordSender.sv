@@ -148,10 +148,13 @@ module word_sender(
                    
                    MSG: begin
                         if(bdi_valid != 0 && bdi_ready) begin
+                            ct_out[index*32 +:32] <= bdo;
+                            index <= index + 1;
                             // Last word
                             if(bdi_eot) begin
                                 state <= TAG;
                                 
+                                index <= 0;
                                 bdi_valid <= 'd0;
                                 bdi_eot <= 0;
                                 bdi_eoi <= 0;
