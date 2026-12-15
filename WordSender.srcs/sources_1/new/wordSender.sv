@@ -16,6 +16,11 @@ module word_sender(
     input  logic [36:0]  fifo_dout,     // {last, keep[3:0], data[31:0]}
     input  logic         fifo_empty,
     output logic         fifo_rd,
+    
+    // Output FIFO (ciphertext)
+    input logic ofifo_full,
+    output logic ofifo_wr,
+    output logic [36:0] ofifo_din,
 
     // Ascon core: mode
     output logic [3:0]   mode,
@@ -39,8 +44,7 @@ module word_sender(
     output logic         bdo_ready,
     input  logic [3:0]   bdo_type,
 
-    // Results
-    output logic [127:0] ct_out,
+    // Result
     output logic [63:0]  tag_out
 );
 
@@ -60,12 +64,20 @@ module word_sender(
     logic [3:0] fifo_keep;
     logic fifo_last;
     
+    
+    // Ready to receive from Ascon flag. bdo_ready stalls bdi_ready on Ascon side
+    assign bdo_ready = ((state == MSG) && !ofifo_full) || ((state == TAG));
+    
+    // Input FIFO
     assign fifo_data = fifo_dout[31:0];
     assign fifo_keep = fifo_dout[35:32];
     assign fifo_last = fifo_dout[36];
-    
     assign fifo_rd = (state == MSG) && (!bdi_eot) && (!bdi_valid || bdi_ready) && !fifo_empty;
     
+    // Output FIFO
+    assign ofifo_wr = (state == MSG) && (!ofifo_full) && (bdi_valid && bdi_ready);
+    assign ofifo_din = ofifo_wr ? {bdi_eot, bdi_valid, bdo} : 'd0;
+   
     always_ff @(posedge clk or posedge rst) begin
         if(rst) begin
             state <= IDLE;
@@ -75,13 +87,11 @@ module word_sender(
             key_valid <= 0;
             bdi_eot <= 0;
             bdi_eoi <= 0;
-            bdo_ready <= 0;
             
             bdi_type <= 0;
             bdi      <= 0;
             key_out  <= 0;
-            
-            ct_out <= 0;
+           
             tag_out <= 0;
                         
             mode <= 0;
@@ -138,9 +148,6 @@ module word_sender(
                             bdi_type <= 3;
                             bdi_eot <= 0;
                             
-                            // Ready to receive produced ciphertext word
-                            bdo_ready <= 1;
-                          
                         end else begin
                             index <= index + 1;
                             bdi <= nonce_in[(index+1)*32 +:32];
@@ -155,13 +162,10 @@ module word_sender(
                    
                    MSG: begin
                         if(bdi_valid != 0 && bdi_ready) begin
-                            ct_out[index*32 +:32] <= bdo;
-                            index <= index + 1;
                             // Last word
                             if(bdi_eot) begin
                                 state <= TAG;
                                 
-                                index <= 0;
                                 bdi_valid <= 'd0;
                                 bdi_eot <= 0;
                                 bdi_eoi <= 0;
@@ -191,7 +195,6 @@ module word_sender(
                             state <= DONE;
                             
                             index <= 0;
-                            bdo_ready <= 0;
                         end
                       end
                    end
