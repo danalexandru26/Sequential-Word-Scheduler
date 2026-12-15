@@ -5,10 +5,12 @@ module word_sender(
     
     input logic[127:0] key_in,
     input logic[127:0] nonce_in,
-    input logic[127:0] msg_in,
+    input logic[36:0] fifo_dout,
+    input logic fifo_empty,
     input logic[31:0] bdo,
     output logic[127:0] ct_out,
     output logic[63:0] tag_out,
+    output logic fifo_rd,
     
     // Ciphertext
     input logic bdo_valid,
@@ -46,6 +48,17 @@ module word_sender(
     logic[3:0] state;
     logic[2:0] index;
     
+    // FIFO Signals
+    logic [31:0] fifo_data;
+    logic [3:0] fifo_keep;
+    logic fifo_last;
+    
+    assign fifo_data = fifo_dout[31:0];
+    assign fifo_keep = fifo_dout[35:32];
+    assign fifo_last = fifo_dout[36];
+    
+    assign fifo_rd = (state == MSG) && (!bdi_eot) && (!bdi_valid || bdi_ready) && !fifo_empty;
+    
     always_ff @(posedge clk or posedge rst) begin
         if(rst) begin
             state <= IDLE;
@@ -67,7 +80,12 @@ module word_sender(
             mode <= 0;
             busy <= 0;
             done <= 0;
-
+            
+            fifo_last <= 0;
+            fifo_rd <= 0;
+            fifo_keep <= 'd0;
+            fifo_data <= 'd0;
+            
         end else begin
             done <= 0;
             case(state)
@@ -115,19 +133,17 @@ module word_sender(
                             state <= MSG;
                             
                             index <= 0;
-                            bdi_valid <= 4'hF;
                             bdi_type <= 3;
                             bdi_eot <= 0;
                             
                             // Ready to receive produced ciphertext word.
                             bdo_ready <= 1;
-                            bdi <= msg_in[31:0];  
                           
                         end else begin
                             index <= index + 1;
                             bdi <= nonce_in[(index+1)*32 +:32];
                             
-                            // Next 32-bit nonce word is the last. Schedule bdi_eot.
+                            // Next 32-bit nonce word is the last. Schedule bdi_eot
                             if(index == 2) begin
                                 bdi_eot <= 1;
                             end
@@ -137,26 +153,24 @@ module word_sender(
                    
                    MSG: begin
                         if(bdi_valid != 0 && bdi_ready) begin
-                            // Store incoming ciphertext
-                            ct_out[index*32 +:32] <= bdo;
-                            
-                            if(index == 3) begin
+                            // Last word
+                            if(bdi_eot) begin
                                 state <= TAG;
                                 
-                                index <= 0;
-                                bdi_valid <= 0;
+                                bdi_valid <= 'd0;
                                 bdi_eot <= 0;
                                 bdi_eoi <= 0;
-                                
                             end else begin
-                                index <= index + 1;
-                                bdi <= msg_in[(index+1)*32 +:32];
-                                
-                                if(index == 2) begin
-                                    bdi_eot <= 1;
-                                    bdi_eoi <= 1;
-                                end
+                                bdi_valid <= 'd0;        
                             end
+                        end
+                        
+                        if(fifo_rd) begin
+                                // FIFO is first word fall-through. Data can be directly extracted
+                                bdi <= fifo_data;
+                                bdi_valid <= fifo_keep;
+                                bdi_eot <= fifo_last;
+                                bdi_eoi <= fifo_last;
                         end
                    end
                    
