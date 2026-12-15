@@ -3,14 +3,14 @@ module Sync_FIFO #(parameter WIDTH = 37, parameter DEPTH = 16)(
     input logic rst,  
     
     input logic wr_en,
-    input logic[WIDTH:0] din,
+    input logic[WIDTH-1:0] din,
     output logic full,
 
     input logic rd_en,
-    output logic[WIDTH:0] dout,
+    output logic[WIDTH-1:0] dout,
     output logic empty
 );
-    logic[WIDTH:0] memory[DEPTH-1:0];
+    logic[WIDTH-1:0] memory[DEPTH-1:0];
     logic[4:0] rd_ptr = 'd0;
     logic[4:0] wr_ptr = 'd0;
 
