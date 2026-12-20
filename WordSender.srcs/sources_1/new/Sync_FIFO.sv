@@ -10,6 +10,9 @@ module Sync_FIFO #(parameter WIDTH = 37, parameter DEPTH = 16)(
     output logic[WIDTH-1:0] dout,
     output logic empty
 );
+    timeunit 1ns;
+    timeprecision 1ps;
+
     logic[WIDTH-1:0] memory[DEPTH-1:0];
     logic[4:0] rd_ptr = 'd0;
     logic[4:0] wr_ptr = 'd0;

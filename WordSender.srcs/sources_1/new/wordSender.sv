@@ -47,6 +47,8 @@ module word_sender(
     // Result
     output logic [63:0]  tag_out
 );
+    timeunit 1ns;
+    timeprecision 1ps;
 
     localparam IDLE = 3'd0;
     localparam KEY = 3'd1;
