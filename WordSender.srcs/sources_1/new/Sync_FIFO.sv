@@ -21,13 +21,18 @@ module Sync_FIFO #(parameter WIDTH = 37, parameter DEPTH = 16)(
     assign empty = (wr_ptr == rd_ptr);
     assign dout = empty ? 'd0 : memory[rd_ptr[3:0]];
 
+    always_ff @(posedge clk) begin
+        if(wr_en && !full) begin
+            memory[wr_ptr[3:0]] <= din;
+        end
+    end
+
     always_ff @(posedge clk or posedge rst) begin
         if(rst) begin
             rd_ptr <= 'd0;
             wr_ptr <= 'd0;
         end else begin
             if(wr_en && !full) begin
-                memory[wr_ptr[3:0]] <= din;
                 wr_ptr <= wr_ptr+1;
             end 
             
