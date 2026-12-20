@@ -43,11 +43,32 @@ module tb_sec();
 
     always #5 clk = ~clk;
 
+
+    task load_crypto(logic[127:0] i_key, logic[127:0] i_nonce);
+        /* Load input key and nonce */
+        key_in = i_key;
+        nonce_in = i_nonce;
+        
+        @(posedge clk);
+        start = 1;
+        @(posedge clk);
+        start = 0;
+    endtask;
+
+    task write_word(logic [31:0] data, logic[3:0] keep, logic last);
+        in_din = {last, keep, data};
+        in_wr = 1;
+        @(posedge clk);
+
+        in_wr = 0;
+    endtask;
+
     task reset;
         rst = 1;
-        #10;
+        @(posedge clk);
+
         rst = 0;
-        #10;
+        @(posedge clk);
     endtask;
 
     initial begin
@@ -55,7 +76,17 @@ module tb_sec();
         $dumpvars(0, tb_sec);
 
         reset;
-        #100;
+        #10;
+
+        load_crypto(128'h0f0e0d0c0b0a09080706050403020100,
+                    128'h1f1e1d1c1b1a19181716151413121110
+        );
+        @(posedge clk);
+
+        write_word(32'h23222120, 4'b1111, 0);
+        write_word(32'h27262524, 4'b1111, 1);
+
+        #1000;
         $finish;
     end
 endmodule

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 if [ -z "$1" ]; then
-  echo "usage: ./sim.sh <module_name> [extra .sv files...]"
+  echo "usage: ./run.sh <module_name> [extra .sv files...]"
   exit 1
 fi
 

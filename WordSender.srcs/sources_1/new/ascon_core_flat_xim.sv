@@ -1,7 +1,10 @@
 // ascon_core_flat.sv: the five rtl/*.sv files of rprimas/ascon-verilog
 // (commit 20381a4, CC0) pasted into one file, in the order of file_list.txt.
 // Vivado compiles each file on its own, so the upstream split does not work there.
-// Default is V1 (1 round/clock). Nothing in here was changed.
+// Default is V1 (1 round/clock). Changed from upstream: msg_pad_d and ad_pad_d are
+// computed in their own always_comb blocks (see "xsim msg_pad_d workaround"), since
+// Vivado xsim otherwise leaves them at X. The reg_flags_i register instance is also
+// written out as an equivalent always_ff. The logic is the same as upstream.
 `timescale 1ns / 1ps
 
 // ===== rtl/config.sv =====
