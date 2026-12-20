@@ -1,4 +1,4 @@
-module word_sender(
+module wordSender(
     // Clock and reset
     input  logic         clk,
     input  logic         rst,
@@ -50,12 +50,12 @@ module word_sender(
     timeunit 1ns;
     timeprecision 1ps;
 
-    localparam IDLE = 3'd0;
-    localparam KEY = 3'd1;
-    localparam NONCE = 3'd2;
-    localparam MSG = 3'd3;
-    localparam TAG = 3'd4;
-    localparam DONE = 3'd5;
+    localparam IDLE = 4'd0;
+    localparam KEY = 4'd1;
+    localparam NONCE = 4'd2;
+    localparam MSG = 4'd3;
+    localparam TAG = 4'd4;
+    localparam DONE = 4'd5;
 
     
     logic[3:0] state;
@@ -74,10 +74,10 @@ module word_sender(
     assign fifo_data = fifo_dout[31:0];
     assign fifo_keep = fifo_dout[35:32];
     assign fifo_last = fifo_dout[36];
-    assign fifo_rd = (state == MSG) && (!bdi_eot) && (!bdi_valid || bdi_ready) && !fifo_empty;
+    assign fifo_rd = (state == MSG) && (!bdi_eot) && (bdi_valid == 4'd0 || bdi_ready) && !fifo_empty;
     
     // Output FIFO
-    assign ofifo_wr = (state == MSG) && (!ofifo_full) && (bdi_valid && bdi_ready);
+    assign ofifo_wr = (state == MSG) && (!ofifo_full) && (bdi_valid != 4'd0 && bdi_ready);
     assign ofifo_din = ofifo_wr ? {bdi_eot, bdi_valid, bdo} : 'd0;
    
     always_ff @(posedge clk or posedge rst) begin
@@ -135,7 +135,7 @@ module word_sender(
                                 bdi <= nonce_in[31:0];
                             end else begin
                                 index <= index + 1;
-                                key_out <= key_in[(index+1)*32 +: 32];
+                                key_out <= key_in[(32'(index)+1)*32 +: 32];
                             end
                         end
                     end
@@ -152,7 +152,7 @@ module word_sender(
                             
                         end else begin
                             index <= index + 1;
-                            bdi <= nonce_in[(index+1)*32 +:32];
+                            bdi <= nonce_in[(32'(index)+1)*32 +:32];
                             
                             // Next 32-bit nonce word is the last. Schedule bdi_eot
                             if(index == 2) begin

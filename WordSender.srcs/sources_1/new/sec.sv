@@ -71,7 +71,7 @@ module sec #(parameter WIDTH = 37, parameter DEPTH = 16)(
         .empty(out_empty)
     );
 
-    word_sender scheduler (
+    wordSender scheduler (
         .clk(clk),
         .rst(rst),
         .start(start),
