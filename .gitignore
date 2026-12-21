@@ -52,3 +52,7 @@ desktop.ini
 *.swp
 *~
 .vscode/
+*.vcd
+frames*.txt
+*.vcd
+frames*.txt

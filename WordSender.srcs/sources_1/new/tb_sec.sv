@@ -90,16 +90,36 @@ module tb_sec();
         end
     endtask;
 
-    task read_ciphertext(int len, logic[511:0] i_ct);
+    task automatic load_ct(int len, logic[511:0] ct);
+        logic[3:0] keep = 4'hF;
+        logic[511:0] l_ct = '0;
 
+        int words = (len + 3)/4;
+        for(int i = 0; i < words; ++i) begin
+            while(out_empty) @(posedge clk);
+            if(i == words-1) begin
+                keep = out_dout[35:32];
+                l_ct[i*32 +:32] = (keep == 4'hF) ? out_dout[31:0] : out_dout[31:0] & 32'hFFFFFFFF >> (8 * (4-len%4));
+            end else begin
+                l_ct[i*32 +:32] = out_dout[31:0];
+            end
+            
+            out_rd = 1'd1; @(posedge clk);
+            out_rd = 1'd0;
+        end
+
+        $display("Output ciphertext: %h\nExpected ciphertext: %h", l_ct, ct);
+        assert(l_ct == ct) correct_ct +=1; else begin
+            $display("Ciphertext does not match");
+        end
     endtask;
 
-    task write_word(logic [31:0] data, logic[3:0] keep, logic last);
-        in_din = {last, keep, data};
-        in_wr = 1;
-        @(posedge clk);
-
-        in_wr = 0;
+    task automatic load_tag(logic[63:0] tag);
+        $display("Output tag: %h. Expected tag: %h", tag_out, tag);
+        assert(tag == tag_out) correct_tag +=1; else begin
+            $display("Tags do not match");
+        end
+        
     endtask;
 
     task reset;
@@ -116,8 +136,9 @@ module tb_sec();
     endtask;
 
     initial begin
-        $dumpfile("sec.vcd");
-        $dumpvars(0, tb_sec);
+        // Uncomment in case of error. *.vcd files consume plenty of disk space.
+        //$dumpfile("sec.vcd");
+        //$dumpvars(0, tb_sec);
 
         fd = $fopen("frames.txt", "r");
         if(fd ==0) begin
@@ -131,11 +152,17 @@ module tb_sec();
             // Load key and nonce. Wait until the core asserts busy.
             load_crypto(key, nonce);
             load_message(len, msg);
-        end
-        
-        @(posedge clk);
 
-        while(!done) @(posedge clk);
+            while(!done) @(posedge clk);
+            load_ct(len, ct);
+            load_tag(tag);
+        end
+
+        $display("Frames: %0d", idx);
+        $display("ct  correct: %0d | wrong: %0d", correct_ct,  idx - correct_ct);
+        $display("tag correct: %0d | wrong: %0d", correct_tag, idx - correct_tag);
+        if(correct_ct == idx && correct_tag == idx) $display("RESULT: PASS");
+        else $display("RESULT: FAIL");
 
         $finish;
     end
