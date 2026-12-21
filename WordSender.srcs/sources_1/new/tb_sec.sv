@@ -5,6 +5,20 @@ module tb_sec();
 
     localparam int WIDTH = 37;
     localparam int DEPTH = 16;
+
+    // Testbench statistics tracking.
+    int idx = 0;
+    int correct_ct = 0;
+    int correct_tag = 0;
+
+
+    int fd;
+    int len;
+    logic[127:0] key;
+    logic[127:0] nonce;
+    logic[511:0] msg;
+    logic[511:0] ct;
+    logic[63:0] tag;
     
     logic clk;
     logic rst;
@@ -55,6 +69,31 @@ module tb_sec();
         start = 0;
     endtask;
 
+    task automatic load_message(int len, logic[511:0] msg);
+        logic[3:0] keep = 4'hF;
+        logic[WIDTH-1:0] word;
+
+        int words = (len + 3)/4;
+        for(int i = 0; i < words; ++i) begin
+            if(i == words-1) begin
+                keep = (len % 4 == 0) ? 4'hF : 4'hF >> (4 - len % 4);
+                word = {1'b1, keep, msg[32 * i +:32]};
+            end else begin
+                keep = 4'hF;
+                word = {1'b0, keep, msg[32*i +:32]};
+            end
+
+            while(in_full) @(posedge clk);
+            in_din = word;
+            in_wr = 1; @(posedge clk);
+            in_wr = 0;
+        end
+    endtask;
+
+    task read_ciphertext(int len, logic[511:0] i_ct);
+
+    endtask;
+
     task write_word(logic [31:0] data, logic[3:0] keep, logic last);
         in_din = {last, keep, data};
         in_wr = 1;
@@ -64,7 +103,12 @@ module tb_sec();
     endtask;
 
     task reset;
+        // Initialize wires
         rst = 1;
+        clk = 0;
+        start = 0;
+        in_wr = 0;
+        out_rd = 0;
         @(posedge clk);
 
         rst = 0;
@@ -75,18 +119,24 @@ module tb_sec();
         $dumpfile("sec.vcd");
         $dumpvars(0, tb_sec);
 
-        reset;
-        #10;
+        fd = $fopen("frames.txt", "r");
+        if(fd ==0) begin
+            $fatal(1, "KATs cannot be sourced");
+        end
 
-        load_crypto(128'h0f0e0d0c0b0a09080706050403020100,
-                    128'h1f1e1d1c1b1a19181716151413121110
-        );
+        reset;
+        while($fscanf(fd, "%d %h %h %h %h %h\n", len, key, nonce, msg, ct, tag) == 6) begin
+            idx +=1;
+
+            // Load key and nonce. Wait until the core asserts busy.
+            load_crypto(key, nonce);
+            load_message(len, msg);
+        end
+        
         @(posedge clk);
 
-        write_word(32'h23222120, 4'b1111, 0);
-        write_word(32'h27262524, 4'b1111, 1);
+        while(!done) @(posedge clk);
 
-        #1000;
         $finish;
     end
 endmodule
