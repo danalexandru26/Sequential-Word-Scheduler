@@ -129,7 +129,9 @@ module tb_sec();
         start = 0;
         in_wr = 0;
         out_rd = 0;
-        @(posedge clk);
+        // Hold reset for 3 clocks and release it away from the rising edge
+        repeat(3) @(posedge clk);
+        @(negedge clk);
 
         rst = 0;
         @(posedge clk);
